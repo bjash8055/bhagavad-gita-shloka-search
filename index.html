@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Search Bhagavad Gita shlokas by first word. Browse in English transliteration or Telugu script with page references.">
+    <title>Bhagavad Gītā — Shloka Search</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a1a;
+            --bg-secondary: #12122a;
+            --bg-card: rgba(25, 25, 60, 0.6);
+            --bg-glass: rgba(255, 255, 255, 0.04);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --text-primary: #e8e6f0;
+            --text-secondary: #9d9bb5;
+            --text-muted: #6b6985;
+            --accent-1: #f59e0b;
+            --accent-2: #d97706;
+            --accent-glow: rgba(245, 158, 11, 0.15);
+            --accent-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+            --saffron: #ff9933;
+            --saffron-dark: #cc7a29;
+            --chakra-blue: #3b82f6;
+            --green-sacred: #10b981;
+            --shadow-lg: 0 20px 60px rgba(0,0,0,0.4);
+            --shadow-glow: 0 0 40px rgba(245, 158, 11, 0.08);
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --transition-smooth: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-pattern {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bg-pattern::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 20% 20%, rgba(245, 158, 11, 0.05) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 80%, rgba(59, 130, 246, 0.04) 0%, transparent 50%),
+                        radial-gradient(ellipse at 50% 50%, rgba(16, 185, 129, 0.03) 0%, transparent 60%);
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, -2%) rotate(1deg); }
+            66% { transform: translate(-1%, 1%) rotate(-0.5deg); }
+        }
+
+        .om-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 26vw;
+            font-family: 'Noto Serif Devanagari', serif;
+            color: rgba(245, 158, 11, 0.015);
+            z-index: 0;
+            pointer-events: none;
+            user-select: none;
+            line-height: 1;
+        }
+
+        /* Main container */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px 20px 60px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-top: 20px;
+        }
+
+        .header-om {
+            font-family: 'Noto Serif Devanagari', serif;
+            font-size: 3rem;
+            color: var(--accent-1);
+            text-shadow: 0 0 30px rgba(245, 158, 11, 0.3);
+            margin-bottom: 4px;
+            animation: omPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes omPulse {
+            0%, 100% { opacity: 0.85; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.04); }
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+
+        .header .subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .divider-sacred {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin: 24px 0 30px;
+        }
+
+        .divider-sacred .line {
+            height: 1px;
+            width: 80px;
+            background: linear-gradient(90deg, transparent, var(--accent-1), transparent);
+            opacity: 0.4;
+        }
+
+        .divider-sacred .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-1);
+            opacity: 0.5;
+        }
+
+        /* Tabs */
+        .tabs-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 28px;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            padding: 12px 36px;
+            border: 1px solid var(--border-glass);
+            background: var(--bg-glass);
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        .tab-btn:first-child {
+            border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+        }
+
+        .tab-btn:last-child {
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        }
+
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: var(--accent-gradient);
+            transition: width 0.35s ease;
+        }
+
+        .tab-btn:hover {
+            background: rgba(245, 158, 11, 0.06);
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.3);
+            color: var(--accent-1);
+            font-weight: 600;
+        }
+
+        .tab-btn.active::after {
+            width: 60%;
+        }
+
+        /* Search area */
+        .search-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-lg), var(--shadow-glow);
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .search-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.3), transparent);
+        }
+
+        .search-label {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .search-input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 400;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        .search-input:focus {
+            border-color: rgba(245, 158, 11, 0.4);
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.08);
+        }
+
+        .search-btn {
+            padding: 16px 28px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: var(--radius-md);
+            color: #1a1a1a;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.25);
+        }
+
+        .search-btn:active {
+            transform: translateY(0);
+        }
+
+        .search-hint {
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        .search-hint kbd {
+            display: inline-block;
+            padding: 2px 6px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.75rem;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding: 0 4px;
+        }
+
+        .stats-count {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .stats-count strong {
+            color: var(--accent-1);
+            font-weight: 600;
+        }
+
+        /* Results */
+        .results-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .shloka-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: var(--transition-smooth);
+            position: relative;
+            animation: fadeSlideIn 0.4s ease forwards;
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        @keyframes fadeSlideIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .shloka-card:hover {
+            border-color: rgba(245, 158, 11, 0.2);
+            background: rgba(25, 25, 60, 0.8);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .shloka-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .meta-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .badge-chapter {
+            background: rgba(245, 158, 11, 0.12);
+            color: var(--accent-1);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .badge-verse {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--chakra-blue);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .badge-page {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--green-sacred);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .shloka-text {
+            font-size: 1rem;
+            line-height: 1.85;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-weight: 400;
+            padding: 14px 18px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--radius-sm);
+            border-left: 3px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .shloka-text.telugu-text {
+            font-family: 'Noto Sans Telugu', sans-serif;
+            font-size: 1.05rem;
+            line-height: 2;
+        }
+
+        .shloka-text mark {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent-1);
+            border-radius: 3px;
+            padding: 0 2px;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .empty-state p {
+            font-size: 0.85rem;
+            font-weight: 300;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .loading .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(245, 158, 11, 0.1);
+            border-top-color: var(--accent-1);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .footer .footer-om {
+            font-family: 'Noto Serif Devanagari', serif;
+            font-size: 1.2rem;
+            color: rgba(245, 158, 11, 0.3);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(245, 158, 11, 0.2);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(245, 158, 11, 0.35);
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .container {
+                padding: 20px 14px 40px;
+            }
+
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .header-om {
+                font-size: 2.2rem;
+            }
+
+            .search-card {
+                padding: 20px;
+            }
+
+            .search-input-wrapper {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                padding: 10px 24px;
+                font-size: 0.88rem;
+            }
+
+            .shloka-card {
+                padding: 18px;
+            }
+
+            .shloka-meta {
+                gap: 6px;
+            }
+
+            .shloka-text {
+                font-size: 0.92rem;
+                padding: 12px 14px;
+            }
+        }
+
+        /* Browse all button */
+        .browse-all-btn {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 8px 16px;
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.15);
+            border-radius: var(--radius-sm);
+            color: var(--accent-1);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            font-weight: 400;
+        }
+
+        .browse-all-btn:hover {
+            background: rgba(245, 158, 11, 0.14);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .page-btn {
+            padding: 8px 14px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .page-btn:hover {
+            background: rgba(245, 158, 11, 0.08);
+            color: var(--text-primary);
+        }
+
+        .page-btn.active {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.3);
+            color: var(--accent-1);
+            font-weight: 600;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .page-info {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            padding: 0 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="om-watermark">ॐ</div>
+
+    <div class="container">
+        <header class="header">
+            <div class="header-om">ॐ</div>
+            <h1>Śrīmad Bhagavad Gītā</h1>
+            <p class="subtitle">Shloka Search</p>
+            <div class="divider-sacred">
+                <span class="line"></span>
+                <span class="dot"></span>
+                <span class="line"></span>
+            </div>
+        </header>
+
+        <div class="tabs-container" id="tabs">
+            <button class="tab-btn active" id="tab-english" onclick="switchTab('english')">English</button>
+            <button class="tab-btn" id="tab-telugu" onclick="switchTab('telugu')">Telugu</button>
+        </div>
+
+        <div class="search-card">
+            <label class="search-label" id="search-label">Enter the first word of the shloka</label>
+            <div class="search-input-wrapper">
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    id="search-input" 
+                    placeholder="Type the first word..." 
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+                <button class="search-btn" id="search-btn" onclick="performSearch()">Search</button>
+            </div>
+            <p class="search-hint">
+                Press <kbd>Enter</kbd> to search · Results match from the beginning of the first word
+            </p>
+        </div>
+
+        <div class="stats-bar" id="stats-bar" style="display: none;">
+            <span class="stats-count" id="stats-count"></span>
+            <button class="browse-all-btn" id="browse-all-btn" onclick="browseAll()">Browse All Shlokas</button>
+        </div>
+
+        <div id="results" class="results-container">
+            <div class="empty-state" id="initial-state">
+                <div class="empty-icon">📖</div>
+                <h3>Search for a Shloka</h3>
+                <p>Enter the first word of any Bhagavad Gītā shloka to find it</p>
+            </div>
+        </div>
+
+        <div class="pagination" id="pagination" style="display: none;"></div>
+
+        <footer class="footer">
+            <span class="footer-om">ॐ शान्तिः शान्तिः शान्तिः</span>
+            Bhagavad Gītā Shloka Search · All glory to Śrī Kṛṣṇa
+        </footer>
+    </div>
+
+    <script>
+        let allData = { english: [], telugu: [] };
+        let currentTab = 'english';
+        let currentResults = [];
+        let currentPage = 1;
+        const RESULTS_PER_PAGE = 20;
+        let dataLoaded = false;
+
+        // Load data
+        async function loadData() {
+            try {
+                const resp = await fetch('shlokas_data.json');
+                allData = await resp.json();
+                dataLoaded = true;
+                console.log(`Loaded ${allData.english.length} English, ${allData.telugu.length} Telugu shlokas`);
+            } catch (err) {
+                console.error('Failed to load data:', err);
+                document.getElementById('results').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">⚠️</div>
+                        <h3>Failed to load shloka data</h3>
+                        <p>Please make sure shlokas_data.json is in the same folder as this page.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.getElementById('tab-english').classList.toggle('active', tab === 'english');
+            document.getElementById('tab-telugu').classList.toggle('active', tab === 'telugu');
+            
+            const input = document.getElementById('search-input');
+            if (tab === 'telugu') {
+                input.placeholder = 'Type the first word (Telugu)...';
+            } else {
+                input.placeholder = 'Type the first word...';
+            }
+            
+            // Re-search if there's a query
+            if (input.value.trim()) {
+                performSearch();
+            } else {
+                resetResults();
+            }
+        }
+
+        function performSearch() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            
+            if (!query) {
+                resetResults();
+                return;
+            }
+
+            if (!dataLoaded) {
+                return;
+            }
+
+            const data = allData[currentTab];
+            currentResults = data.filter(s => {
+                return s.first_word.toLowerCase().startsWith(query) || 
+                       s.shloka.toLowerCase().includes(query);
+            });
+
+            // Sort by verse number
+            currentResults.sort((a, b) => {
+                const chA = parseInt(a.chapter) || 0;
+                const chB = parseInt(b.chapter) || 0;
+                if (chA !== chB) return chA - chB;
+                return parseInt(a.verse) - parseInt(b.verse);
+            });
+
+            currentPage = 1;
+            renderResults();
+        }
+
+        function browseAll() {
+            if (!dataLoaded) return;
+            currentResults = [...allData[currentTab]];
+            currentPage = 1;
+            renderResults();
+        }
+
+        function renderResults() {
+            const container = document.getElementById('results');
+            const statsBar = document.getElementById('stats-bar');
+            const statsCount = document.getElementById('stats-count');
+            const pagination = document.getElementById('pagination');
+
+            if (currentResults.length === 0) {
+                statsBar.style.display = 'none';
+                pagination.style.display = 'none';
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🔍</div>
+                        <h3>No shlokas found</h3>
+                        <p>Try a different first word or check the spelling</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Stats
+            statsBar.style.display = 'flex';
+            const totalPages = Math.ceil(currentResults.length / RESULTS_PER_PAGE);
+            const startIdx = (currentPage - 1) * RESULTS_PER_PAGE;
+            const endIdx = Math.min(startIdx + RESULTS_PER_PAGE, currentResults.length);
+            const pageResults = currentResults.slice(startIdx, endIdx);
+
+            statsCount.innerHTML = `Found <strong>${currentResults.length}</strong> shloka${currentResults.length !== 1 ? 's' : ''} · Showing ${startIdx + 1}–${endIdx}`;
+
+            // Render shloka cards
+            container.innerHTML = pageResults.map((s, i) => {
+                const delay = i * 0.05;
+                const isTeluguText = currentTab === 'telugu' ? ' telugu-text' : '';
+                
+                const chapterDisplay = s.chapter || 'Bhagavad Gītā';
+                
+                // Clean shloka text for display
+                let displayText = escapeHtml(s.shloka);
+                
+                return `
+                    <div class="shloka-card" style="animation-delay: ${delay}s">
+                        <div class="shloka-meta">
+                            <span class="meta-badge badge-chapter">${escapeHtml(chapterDisplay)}</span>
+                            <span class="meta-badge badge-verse">Verse ${escapeHtml(s.verse)}</span>
+                            <span class="meta-badge badge-page">📄 Page ${s.page}</span>
+                        </div>
+                        <div class="shloka-text${isTeluguText}">${displayText}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Pagination
+            if (totalPages > 1) {
+                pagination.style.display = 'flex';
+                let paginationHTML = '';
+                
+                paginationHTML += `<button class="page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>← Prev</button>`;
+                
+                // Show page numbers
+                const maxPages = 5;
+                let startPage = Math.max(1, currentPage - Math.floor(maxPages / 2));
+                let endPage = Math.min(totalPages, startPage + maxPages - 1);
+                if (endPage - startPage < maxPages - 1) {
+                    startPage = Math.max(1, endPage - maxPages + 1);
+                }
+
+                if (startPage > 1) {
+                    paginationHTML += `<button class="page-btn" onclick="goToPage(1)">1</button>`;
+                    if (startPage > 2) paginationHTML += `<span class="page-info">…</span>`;
+                }
+
+                for (let p = startPage; p <= endPage; p++) {
+                    paginationHTML += `<button class="page-btn ${p === currentPage ? 'active' : ''}" onclick="goToPage(${p})">${p}</button>`;
+                }
+
+                if (endPage < totalPages) {
+                    if (endPage < totalPages - 1) paginationHTML += `<span class="page-info">…</span>`;
+                    paginationHTML += `<button class="page-btn" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+                }
+
+                paginationHTML += `<button class="page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next →</button>`;
+                
+                pagination.innerHTML = paginationHTML;
+            } else {
+                pagination.style.display = 'none';
+            }
+        }
+
+        function goToPage(page) {
+            const totalPages = Math.ceil(currentResults.length / RESULTS_PER_PAGE);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderResults();
+            // Scroll to top of results
+            document.getElementById('stats-bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function resetResults() {
+            document.getElementById('results').innerHTML = `
+                <div class="empty-state" id="initial-state">
+                    <div class="empty-icon">📖</div>
+                    <h3>Search for a Shloka</h3>
+                    <p>Enter the first word of any Bhagavad Gītā shloka to find it</p>
+                </div>
+            `;
+            document.getElementById('stats-bar').style.display = 'none';
+            document.getElementById('pagination').style.display = 'none';
+            currentResults = [];
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Event listeners
+        document.getElementById('search-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        // Live search as user types (with debounce)
+        let searchTimeout;
+        document.getElementById('search-input').addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                if (this.value.trim().length >= 2) {
+                    performSearch();
+                } else if (this.value.trim().length === 0) {
+                    resetResults();
+                }
+            }, 300);
+        });
+
+        // Load data on page load
+        loadData();
+    </script>
+</body>
+</html>

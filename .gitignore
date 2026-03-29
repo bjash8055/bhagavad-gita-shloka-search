@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Temp/build files
+extract_shlokas.py
+build_data.py
+english_pages.json
+telugu_pages.json
+
+# PDF files (too large for GitHub)
+*.pdf
