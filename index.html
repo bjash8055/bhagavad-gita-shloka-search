@@ -655,10 +655,7 @@
             </div>
         </header>
 
-        <div class="tabs-container" id="tabs">
-            <button class="tab-btn active" id="tab-english" onclick="switchTab('english')">English</button>
-            <button class="tab-btn" id="tab-telugu" onclick="switchTab('telugu')">Telugu</button>
-        </div>
+
 
         <div class="search-card">
             <label class="search-label" id="search-label">Enter the first word of the shloka</label>
@@ -700,7 +697,7 @@
     </div>
 
     <script>
-        let allData = { english: [], telugu: [] };
+        let allData = { english: [] };
         let currentTab = 'english';
         let currentResults = [];
         let currentPage = 1;
@@ -713,7 +710,7 @@
                 const resp = await fetch('shlokas_data.json');
                 allData = await resp.json();
                 dataLoaded = true;
-                console.log(`Loaded ${allData.english.length} English, ${allData.telugu.length} Telugu shlokas`);
+                console.log(`Loaded ${allData.english.length} English shlokas`);
             } catch (err) {
                 console.error('Failed to load data:', err);
                 document.getElementById('results').innerHTML = `
@@ -726,25 +723,7 @@
             }
         }
 
-        function switchTab(tab) {
-            currentTab = tab;
-            document.getElementById('tab-english').classList.toggle('active', tab === 'english');
-            document.getElementById('tab-telugu').classList.toggle('active', tab === 'telugu');
-            
-            const input = document.getElementById('search-input');
-            if (tab === 'telugu') {
-                input.placeholder = 'Type the first word (Telugu)...';
-            } else {
-                input.placeholder = 'Type the first word...';
-            }
-            
-            // Re-search if there's a query
-            if (input.value.trim()) {
-                performSearch();
-            } else {
-                resetResults();
-            }
-        }
+
 
         function performSearch() {
             const query = document.getElementById('search-input').value.trim().toLowerCase();
@@ -814,7 +793,7 @@
             // Render shloka cards
             container.innerHTML = pageResults.map((s, i) => {
                 const delay = i * 0.05;
-                const isTeluguText = currentTab === 'telugu' ? ' telugu-text' : '';
+                const isTeluguText = '';
                 
                 const chapterDisplay = s.chapter || 'Bhagavad Gītā';
                 
